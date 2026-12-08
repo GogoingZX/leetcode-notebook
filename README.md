@@ -5,25 +5,22 @@ This repository records my LeetCode solutions and what I learned from each probl
 ## Structure
 
 ```
-<language>/<topic>/<number>-<problem-name>.<extension>
+playground/                                       raw solutions waiting to be processed
+<language>/<topic>/<number>-<problem-name>.<extension>   processed solutions
 ```
 
 | Part | Rule | Example |
 | --- | --- | --- |
-| language | `python` or `sql` | `python` |
-| topic | The main technique of the solution, in lowercase with hyphens. A problem goes into exactly one topic. | `two-pointers` |
+| playground | A new solution file goes here first, with the problem link in its header comment. No subfolders. | `playground/3sum.py` |
+| language | `python` or `sql`. A language folder has exactly one level of subfolders. | `python` |
+| topic | The main technique of the best solution, in lowercase with hyphens. A problem goes into exactly one topic. | `two-pointers` |
 | number | The LeetCode problem number, padded to four digits. A problem that is not from LeetCode has no number. | `0881` |
 | problem-name | The last part of the problem's LeetCode link. | `boats-to-save-people` |
 
-## File header
+## Recurring issues
 
-Every solution file starts with one comment block that holds these items in this order:
+`recurring-issues.md` lists the issues that the reviews of my own solutions raise in two or more files, with the files that show each issue and the date it was last seen.
 
-1. Link: the problem's LeetCode link, or `Source: not from LeetCode`.
-2. Difficulty: Easy, Medium, or Hard, as LeetCode rates it.
-3. Question: the problem statement. A SQL file also has a Schema item.
-4. Example: optional.
-5. Idea: why the solution works, written so that the solution can be recalled without reading the code.
-6. Complexity: time and space, for Python files.
+## Processing
 
-Comments inside the code explain the key steps only.
+The `leetcode-notes` skill turns a file in `playground/` into a finished note and moves it into its topic folder. The skill's `references/file-template.md` is the single definition of the file format (header, solution blocks, complexity and resource-cost items).
