@@ -1,4 +1,5 @@
 /*
+- Title: Duplicate Emails
 - Link: https://leetcode.com/problems/duplicate-emails/
 - Difficulty: Easy
 

@@ -1,4 +1,5 @@
 /*
+- Title: Restaurant Growth
 - Link: https://leetcode.com/problems/restaurant-growth/
 - Difficulty: Medium
 

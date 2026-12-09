@@ -1,4 +1,5 @@
 /*
+- Title: Employees Earning More Than Their Managers
 - Link: https://leetcode.com/problems/employees-earning-more-than-their-managers/
 - Difficulty: Easy
 

@@ -30,6 +30,6 @@ The `leetcode-notes` skill maintains this file. Each row holds one issue:
 | Issue | Do instead | Seen in | Last seen |
 | --- | --- | --- | --- |
 | Code that does nothing | Remove `else: pass`, a final `return None`, a `continue` that is the last statement of the loop body, and a `break` that guards a loop over an empty range. | `0088`, `0189`, `1249`, `0015` | 2026-12-09 |
-| An extra pass or an extra copy of the input | Compute inside the main loop what a separate list or a separate `sum` call computes, and iterate over the input directly instead of over a copy. A slice is a copy: loop over an index range instead of slicing inside a loop. | `0134`, `1249`, `0015` | 2026-12-09 |
+| An extra pass or an extra copy of the input | Compute inside the main loop what a separate list or a separate `sum` call computes, and iterate over the input directly instead of over a copy. A slice is a copy: loop over an index range instead of slicing inside a loop. | `0134`, `1249`, `0015`, `0121` | 2026-12-10 |
 | An unclear or misspelled name | Name a variable after what it holds, and read each name once more before finishing. | `0189`, `0881` | 2026-12-09 |
-| No spaces around an operator | Write `k - 1` and `m + n - 1`. | `0088`, `0611`, `0015`, `0026` | 2026-12-09 |
+| No spaces around an operator | Write `k - 1` and `m + n - 1`. | `0088`, `0611`, `0015`, `0026`, `0121` | 2026-12-10 |
