@@ -119,9 +119,33 @@ Review:
     Approach: sound for a run of 3 only.
         Every extra row of run length needs more LAG and LEAD columns and more conditions; Solution 1 works for any length.
     Implementation: wrong when the ids have gaps (confirmed by running).
-        Ids 1, 2, 4 that are all busy are returned, although the ids are not consecutive.
-        "people >= 100" is repeated in all three conditions and can be factored out: people >= 100 AND (... OR ... OR ...).
-        The DISTINCT is redundant; see Optimization.
+        Error 1: neighbouring rows are treated as consecutive ids, but the query never compares the ids.
+            Evidence: ids 1, 2, 4 that are all busy are returned, although the ids are not consecutive.
+            Fix: read the neighbours' ids with LAG and LEAD as well, and require in each condition that the ids are exactly 1 or 2 apart.
+        Corrected lines (run on the example, on ids 1, 2, 4, and on ids 1, 2, 4, 5, 6):
+            Before:
+                        ,LEAD(people, 2, NULL) OVER (ORDER BY visit_date) AS next_2
+                    FROM Stadium
+                    )
+                WHERE
+                    (people >= 100 and next_1 >= 100 and next_2 >= 100)
+                    OR (people >= 100 and last_1 >= 100 and last_2 >= 100)
+                    OR (people >= 100 and last_1 >= 100 and next_1 >= 100)
+            After:
+                        ,LEAD(people, 2, NULL) OVER (ORDER BY visit_date) AS next_2
+                        ,LAG(id, 2, NULL) OVER (ORDER BY visit_date) AS last_id_2
+                        ,LAG(id, 1, NULL) OVER (ORDER BY visit_date) AS last_id_1
+                        ,LEAD(id, 1, NULL) OVER (ORDER BY visit_date) AS next_id_1
+                        ,LEAD(id, 2, NULL) OVER (ORDER BY visit_date) AS next_id_2
+                    FROM Stadium
+                    )
+                WHERE
+                    (people >= 100 and next_1 >= 100 and next_2 >= 100 and next_id_2 = id + 2)
+                    OR (people >= 100 and last_1 >= 100 and last_2 >= 100 and last_id_2 = id - 2)
+                    OR (people >= 100 and last_1 >= 100 and next_1 >= 100 and last_id_1 = id - 1 and next_id_1 = id + 1)
+        Two smaller points, neither of which changes the result:
+            "people >= 100" is repeated in all three conditions and can be factored out: people >= 100 AND (... OR ... OR ...).
+            The DISTINCT is redundant; see Optimization.
     Style: ORDER BY 1 sorts by id where the problem asks for visit_date; the order is the same, but naming the column states the intent.
 Dialect note:
     PostgreSQL before version 16 rejects a subquery in FROM that has no alias.

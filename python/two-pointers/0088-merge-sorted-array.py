@@ -105,12 +105,28 @@ def merge_v2(
 # Review:
 #     Approach: not optimal. Every insert shifts the elements behind it; merge from the back instead, see Solution 1.
 #     Implementation: wrong, in two places (confirmed by running).
-#         Example 1 ends as [1,2,2,3,0,0] instead of [1,2,2,3,5,6].
-#         First, "nums1 = nums1[0:m+count]" creates a new list and binds the local name nums1 to it,
-#         so the following extend changes that new list and the caller's list never receives the leftover elements.
-#         Writing into the caller's list needs a slice assignment: "nums1[m+count:] = nums2".
-#         Second, the loop skips elements: "nums2 = nums2[nums2_index:]" cuts by a running index although nums2 was already shortened.
-#         Even with the first point fixed, nums1 = [6,0,0,0,0], m = 1, nums2 = [0,2,6,6] ends with 4 elements instead of 5.
+#         Error 1: the leftover elements of nums2 never reach the caller's list.
+#             "nums1 = nums1[0:m+count]" creates a new list and binds the local name nums1 to it,
+#             so the following extend changes that new list and not the list the caller passed in.
+#             Evidence: example 1 ends as [1,2,2,3,0,0] instead of [1,2,2,3,5,6].
+#             Fix: replace those two lines with one slice assignment, which writes into the caller's list: "nums1[m+count:] = nums2".
+#         Error 2: the loop skips elements of nums2 and inserts at wrong positions.
+#             "nums2 = nums2[nums2_index:]" cuts by a running index although nums2 was already shortened,
+#             and "nums1_index = nums1_index + count" adds the total number of inserts on every insert instead of 1.
+#             Evidence: with error 1 fixed, nums1 = [6,0,0,0,0], m = 1, nums2 = [0,2,6,6] ends with 4 elements instead of 5.
+#             Fix: never shorten nums2. Let count be the position of the next unused element of nums2, and move nums1_index by exactly 1 per insert.
+#         Corrected version (both fixes applied to the code below; run on the examples and on 3000 random inputs):
+#             def merge(nums1: list[int], m: int, nums2: list[int], n: int) -> None:
+#                 count = 0                                        # elements of nums2 already inserted
+#                 nums1_index = 0                                  # position in nums1 of the current original element
+#                 for nums1_element in nums1[0:m]:
+#                     while count < n and nums2[count] < nums1_element:   # fix 2: index into nums2, do not slice it
+#                         nums1.insert(nums1_index, nums2[count])
+#                         nums1.pop(-1)
+#                         count += 1
+#                         nums1_index += 1                         # fix 2: one step per insert
+#                     nums1_index += 1
+#                 nums1[m+count:] = nums2[count:]                  # fix 1: write into the caller's list
 #     Style: remove the two debugging print calls and the "else: pass" branch.
 # --------------------------------------------------------------------------------------------------
 

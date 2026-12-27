@@ -126,9 +126,25 @@ Optimization:
     Gain: one fewer deduplication step.
 Review:
     Approach: sound. One read and one sort replace the self join.
-    Implementation: wrong when a date is missing (confirmed by running), because LAG returns the previous row and not the previous calendar day.
-        Rows 2015-01-01 (10) and 2015-01-03 (20) return the id of 2015-01-03, although its previous calendar day 2015-01-02 has no record.
-        Add the date check; see Solution 2.
+    Implementation: wrong when a date is missing (confirmed by running).
+        Error 1: LAG returns the previous row, not the previous calendar day, and the query never checks how far apart the two dates are.
+            Evidence: rows 2015-01-01 (10) and 2015-01-03 (20) return the id of 2015-01-03, although its previous calendar day 2015-01-02 has no record.
+            Fix: read the previous row's date as well, and require that it is exactly one day earlier.
+        Corrected lines (run on the example and on the two rows above):
+            Before:
+                        ,LAG(temperature, 1, NULL) OVER (ORDER BY recordDate) AS temperature_ytd
+                    FROM Weather
+                    )
+                WHERE
+                    temperature > temperature_ytd
+            After:
+                        ,LAG(temperature, 1, NULL) OVER (ORDER BY recordDate) AS temperature_ytd
+                        ,LAG(recordDate, 1, NULL) OVER (ORDER BY recordDate) AS recordDate_ytd
+                    FROM Weather
+                    )
+                WHERE
+                    temperature > temperature_ytd
+                    AND recordDate = recordDate_ytd + interval '1' day
     Style: ytd usually means "year to date"; temperature_prev says what the column holds.
 Dialect note:
     PostgreSQL before version 16 rejects a subquery in FROM that has no alias.
